@@ -1,0 +1,22 @@
+services:
+  mysql:
+    image: mysql:8.4.11
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-pulseframe}
+      MYSQL_USER: ${MYSQL_USER:-pulseframe}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-pulseframe}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-pulseframe-root}
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_0900_ai_ci
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - pulseframe-mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u$${MYSQL_USER}", "-p$${MYSQL_PASSWORD}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+volumes:
+  pulseframe-mysql-data:
