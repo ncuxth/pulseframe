@@ -12,6 +12,7 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -40,6 +41,8 @@ class SystemStatusIntegrationTest {
     void reportsApplicationAndDatabaseAsAvailable() throws Exception {
         mockMvc.perform(get("/api/system/status"))
                 .andExpect(status().isOk())
+                .andExpect(header().exists("X-Trace-Id"))
+                .andExpect(jsonPath("$.status").value("UP"))
                 .andExpect(jsonPath("$.application").value("UP"))
                 .andExpect(jsonPath("$.database").value("UP"));
     }
@@ -48,6 +51,7 @@ class SystemStatusIntegrationTest {
     void exposesHealthWithoutSensitiveDatabaseDetails() throws Exception {
         mockMvc.perform(get("/actuator/health"))
                 .andExpect(status().isOk())
+                .andExpect(header().exists("X-Trace-Id"))
                 .andExpect(jsonPath("$.status").value("UP"))
                 .andExpect(jsonPath("$..url").doesNotExist())
                 .andExpect(jsonPath("$..username").doesNotExist())
